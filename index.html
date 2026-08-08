@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我们的日记 · Love Diary</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+<style>
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+
+  /* 淡粉爱心背景图案 */
+  .love-bg {
+    background-color: #fff5f7;
+    background-image:
+      radial-gradient(rgba(251, 113, 133, 0.14) 1.2px, transparent 1.2px);
+    background-size: 26px 26px;
+  }
+
+  /* 爱心跳动动画 */
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.18); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.18); }
+    70% { transform: scale(1); }
+  }
+  .heartbeat { animation: heartbeat 1.6s ease-in-out infinite; }
+
+  /* 弹窗淡入 */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .25s ease-out; }
+
+  /* 卡片出现 */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .rise-in { animation: riseIn .35s ease-out; }
+</style>
+</head>
+<body class="love-bg min-h-screen text-gray-800">
+
+  <!-- ================= 登录 / 注册视图 ================= -->
+  <div id="auth-view" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white/85 backdrop-blur rounded-3xl shadow-xl border border-rose-100 p-8 fade-in">
+      <div class="text-center">
+        <i class="fa fa-heart heartbeat text-5xl text-rose-400"></i>
+        <h1 class="mt-4 text-3xl font-bold text-rose-500 tracking-wide">我们的日记</h1>
+        <p class="mt-2 text-sm text-rose-300">记录属于我们的每一天</p>
+      </div>
+
+      <div class="mt-8 space-y-4">
+        <input id="auth-email" type="email" placeholder="邮箱地址"
+               class="w-full rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200 transition" />
+        <input id="auth-password" type="password" placeholder="密码(至少 6 位)"
+               class="w-full rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200 transition" />
+        <button id="auth-submit"
+                class="w-full rounded-xl bg-rose-400 hover:bg-rose-500 text-white font-semibold py-3 text-sm shadow-lg shadow-rose-200 transition active:scale-[.98]">
+          登 录
+        </button>
+        <p id="auth-error" class="hidden text-xs text-rose-500 text-center"></p>
+      </div>
+
+      <div class="mt-6 text-center text-sm text-gray-400">
+        <button id="auth-toggle" class="text-rose-400 hover:text-rose-500 font-medium">
+          还没有账号?注册一个
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 主页 ================= -->
+  <div id="app-view" class="hidden min-h-screen">
+    <!-- 顶栏 -->
+    <header class="sticky top-0 z-20 bg-white/80 backdrop-blur border-b border-rose-100">
+      <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa fa-heart heartbeat text-2xl text-rose-400"></i>
+          <span class="text-lg font-bold text-rose-500">我们的日记</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="nickname-btn" title="点击修改昵称"
+                  class="flex items-center gap-1.5 text-sm text-rose-500 bg-rose-50 rounded-full px-3 py-1.5 hover:bg-rose-100 transition">
+            <i class="fa fa-user-o"></i><span id="user-nickname">—</span>
+          </button>
+          <button id="logout-btn"
+                  class="text-sm text-gray-400 hover:text-rose-400 transition flex items-center gap-1">
+            <i class="fa fa-sign-out"></i> 退出
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab 切换 -->
+    <div class="max-w-2xl mx-auto px-4 pt-5">
+      <div class="flex items-center gap-2 bg-white/70 rounded-full p-1 border border-rose-100 shadow-sm">
+        <button id="tab-mine" class="flex-1 py-2 text-sm font-medium rounded-full transition tab-btn active bg-rose-400 text-white">
+          <i class="fa fa-book"></i> 我的日记
+        </button>
+        <button id="tab-shared" class="flex-1 py-2 text-sm font-medium rounded-full transition tab-btn text-rose-400">
+          <i class="fa fa-heart-o"></i> TA 的分享 <span id="shared-count" class="text-xs opacity-80"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 时间线 -->
+    <main class="max-w-2xl mx-auto px-4 py-6 pb-28">
+      <div id="timeline" class="space-y-5"></div>
+      <p id="timeline-empty" class="hidden text-center text-gray-400 text-sm py-16">
+        <i class="fa fa-heart-o text-2xl block mb-2 text-rose-200"></i>
+        这里还没有日记,写下今天的第一笔吧
+      </p>
+    </main>
+
+    <!-- 写日记悬浮按钮 -->
+    <button id="new-entry-btn"
+            class="fixed bottom-7 right-6 z-20 w-14 h-14 rounded-full bg-rose-400 hover:bg-rose-500 text-white text-2xl shadow-xl shadow-rose-300 flex items-center justify-center transition active:scale-95">
+      <i class="fa fa-plus"></i>
+    </button>
+  </div>
+
+  <!-- ================= 写日记 / 编辑 弹窗 ================= -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center">
+    <div class="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 max-h-[92vh] overflow-y-auto fade-in">
+      <div class="flex items-center justify-between">
+        <h2 id="modal-title" class="text-lg font-bold text-rose-500">写日记</h2>
+        <button id="modal-close" class="text-gray-400 hover:text-rose-400 text-2xl leading-none"><i class="fa fa-close"></i></button>
+      </div>
+
+      <div class="mt-5 space-y-4">
+        <!-- 日期 + 可见性 -->
+        <div class="flex items-center gap-3">
+          <input id="entry-date" type="date"
+                 class="rounded-lg border border-rose-200 bg-rose-50/50 px-3 py-2 text-sm text-gray-600 outline-none focus:border-rose-400" />
+          <div class="flex-1"></div>
+          <div class="flex items-center gap-1 bg-rose-50 rounded-full p-1 border border-rose-100">
+            <button id="vis-private" class="px-3 py-1.5 text-xs rounded-full transition active bg-rose-400 text-white">
+              <i class="fa fa-lock"></i> 仅自己
+            </button>
+            <button id="vis-shared" class="px-3 py-1.5 text-xs rounded-full transition text-rose-400">
+              <i class="fa fa-heart"></i> 分享给 TA
+            </button>
+          </div>
+        </div>
+
+        <input id="entry-title" type="text" placeholder="给今天起个标题(可选)"
+               class="w-full rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200 transition" />
+
+        <textarea id="entry-content" rows="6" placeholder="今天发生了什么?心情如何?写下想对 TA 说或只对自己说的话…"
+                  class="w-full rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200 transition resize-none"></textarea>
+
+        <!-- 图片 -->
+        <div>
+          <label for="entry-images-input"
+                 class="flex items-center justify-center gap-2 border-2 border-dashed border-rose-200 rounded-xl py-4 text-sm text-rose-400 cursor-pointer hover:border-rose-400 hover:bg-rose-50 transition">
+            <i class="fa fa-camera"></i> 添加照片
+          </label>
+          <input id="entry-images-input" type="file" accept="image/*" multiple class="hidden" />
+          <div id="entry-images-preview" class="mt-3 grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <p id="entry-error" class="hidden text-xs text-rose-500 text-center"></p>
+
+        <button id="entry-save"
+                class="w-full rounded-xl bg-rose-400 hover:bg-rose-500 text-white font-semibold py-3 text-sm shadow-lg shadow-rose-200 transition active:scale-[.98]">
+          保 存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase SDK(普通 script,便于直接双击打开) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
